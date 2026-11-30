@@ -47,6 +47,23 @@ class IncidentEventsTests(unittest.TestCase):
         self.assertEqual(events, [{"id": "first"}, {"id": "last"}])
         self.assertEqual(calls, [None, "filtered", "last"])
 
+    def test_empty_page_follows_opaque_empty_string_cursor_without_mutation(self):
+        pages = {
+            None: {"events": [{"id": "first"}], "next_cursor": "filtered"},
+            "filtered": {"events": [], "next_cursor": ""},
+            "": {"events": [{"id": "last"}], "next_cursor": None},
+        }
+        original_pages = {
+            cursor: {"events": page["events"][:], "next_cursor": page["next_cursor"]}
+            for cursor, page in pages.items()
+        }
+
+        events, calls = self.collect(pages)
+
+        self.assertEqual(events, [{"id": "first"}, {"id": "last"}])
+        self.assertEqual(calls, [None, "filtered", ""])
+        self.assertEqual(pages, original_pages)
+
 
 if __name__ == "__main__":
     unittest.main()

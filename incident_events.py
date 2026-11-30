@@ -14,6 +14,6 @@ def collect_events(fetch_page):
         items = page["events"]
         events.extend(items)
         cursor = page["next_cursor"]
-        if not items or cursor is None:
+        if cursor is None:
             break
     return events
